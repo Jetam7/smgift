@@ -13,7 +13,8 @@ html,body{height:100%;overflow:hidden;touch-action:none;background:#0a0714;color
 #card{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:3}
 h1{font-weight:500;font-size:1.3rem}
 a{color:#e8c988}
-#card a{pointer-events:auto;display:inline-block;padding:6px 18px;font-size:.85rem;text-decoration:none;border:1px solid #ffffff33;border-radius:20px}
+#card p{text-shadow:0 0 8px #000,0 0 3px #000;font-style:italic;font-size:1.05rem;line-height:1.4;padding:0 16px}
+#card a{margin-top:8px;pointer-events:auto;display:inline-block;padding:6px 18px;font-size:.85rem;text-decoration:none;border:1px solid #ffffff33;border-radius:20px}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:20px 24px calc(20px + env(safe-area-inset-bottom));max-width:460px;margin:auto;z-index:2}
 #menu h1{text-align:center;margin-bottom:10px;font-size:1.7rem}
 #menu a{display:block;text-decoration:none;padding:min(2vh,15px) 18px;border-left:2px solid #d9b56a;background:linear-gradient(90deg,#ffffff12,transparent)}
@@ -28,7 +29,7 @@ const TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a), DPR=()=>Math.min(devicePi
 const SCENES=[
  ['Miluju tě','',''],
  ['Srdíčko','Klepni a táhni prstem, ať se sypou srdíčka.','#2b0f4a'],
- ['Růže, která se otevírá','Klepni a táhni prstem mezi padajícími lístky.','#0e1a52'],
+ ['Růže','Klepni a táhni prstem mezi padajícími lístky.','#0e1a52'],
  ['Sakura','Klepni nebo táhni prstem a větve porostou dál.','#1a0b22'],
  ['Zlaté obrazce','Klepnutím další obrazec.','#120a04'],
  ['Překvapení','Klepnutím další obrazec.','#07070d']];
@@ -118,7 +119,7 @@ function rose(s){
   const A=-2*Math.PI,B=15*Math.PI,along=(x,c,w)=>line(1600,u=>P(x,A+u*(B-A)),c,w);
   const veins=[];
   for(let j=0;j<330;j++){const th=A+j/330*(B-A);veins.push(line(14,u=>P(.25+.75*u,th),'#e0306e55',.7))}
-  const bottom=s.h*.86,top=cy+R*.3;
+  const bottom=s.h-150,top=cy+R*.3;
   const stem=u=>[cx+Math.sin(u*Math.PI)*R*.18,bottom+(top-bottom)*u];
   const green=[line(120,stem,'#4fd1a0',3)];
   for(const [u,d] of[[.25,-1],[.5,1]]){
@@ -225,6 +226,8 @@ function deck(key,n){
   const v=q.pop();try{localStorage.setItem(key,JSON.stringify(q))}catch{}
   return v;
 }
+// vzkazy pod obrázkem: číslo scény → řádky
+const MSG={1:['Miluju tě, jsi můj celý svět'],2:['Pro tebe, moje všechno'],3:['Jsi ještě krásnější, než tahle sakura'],4:['Idk :)'],5:['Překvapení :)']};
 function show(){
   cleanup();const e=env();
   cleanup=()=>e.stop();
@@ -238,7 +241,7 @@ function show(){
     m.innerHTML='<h1>Miluju tě</h1>'+SCENES.slice(1).map((v,i)=>`<a href="?scena=${i+1}">${v[0]}</a>`).join('');
     document.body.append(m);return;
   }
-  card.innerHTML='<a href="?scena=0">zpět</a>';
+  card.innerHTML=(MSG[n]||[]).map(t=>`<p>${t}</p>`).join('')+'<a href="?scena=0">zpět</a>';
   if(n<3)turtle(e,n===1?heart:rose,false,n===1?fallHeart:fallPetal);else [sakura,maurer,rainbow][n-3](e);
 }
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="?scena"]');if(a){ev.preventDefault();history.pushState(null,'',a.getAttribute('href'));show()}});
