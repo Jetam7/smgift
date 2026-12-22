@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0714">
-<title>Kniha světel</title>
+<title>Miluju tě</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;touch-action:none;background:#0a0714;color:#f4e6cf;font-family:'Playfair Display',Georgia,serif;user-select:none;-webkit-user-select:none}
 #stage,canvas.full{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#card{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:460px;margin:auto;padding:14px 18px;text-align:center;background:#140c1ea6;border:1px solid #d9b56a44;border-radius:4px 22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none;z-index:3}
+#card{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:3}
 h1{font-weight:500;font-size:1.3rem}
-#card p{font-style:italic;font-size:.9rem;opacity:.8;margin-top:5px;line-height:1.45}
 a{color:#e8c988}
-#card a{pointer-events:auto;display:inline-block;margin-top:8px;font-size:.8rem}
+#card a{pointer-events:auto;display:inline-block;padding:6px 18px;font-size:.85rem;text-decoration:none;border:1px solid #ffffff33;border-radius:20px}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:20px 24px calc(20px + env(safe-area-inset-bottom));max-width:460px;margin:auto;z-index:2}
 #menu h1{text-align:center;margin-bottom:10px;font-size:1.7rem}
 #menu a{display:block;text-decoration:none;padding:min(2vh,15px) 18px;border-left:2px solid #d9b56a;background:linear-gradient(90deg,#ffffff12,transparent)}
@@ -27,12 +26,12 @@ a{color:#e8c988}
 const $=id=>document.getElementById(id), stage=$('stage'), card=$('card');
 const TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a), DPR=()=>Math.min(devicePixelRatio||1,2);
 const SCENES=[
- ['Kniha světel','',''],
- ['Srdce, čára po čáře','Klepni a táhni prstem, ať se sypou srdíčka.','#2b0f4a'],
+ ['Miluju tě','',''],
+ ['Srdíčko','Klepni a táhni prstem, ať se sypou srdíčka.','#2b0f4a'],
  ['Růže, která se otevírá','Klepni a táhni prstem mezi padajícími lístky.','#0e1a52'],
- ['Sakura na dotek','Klepni nebo táhni prstem a větve porostou dál.','#1a0b22'],
- ['Zlatá vlna','Klepnutím další obrazec.','#120a04'],
- ['Duhové obrazce','Klepnutím další obrazec.','#07070d']];
+ ['Sakura','Klepni nebo táhni prstem a větve porostou dál.','#1a0b22'],
+ ['Zlaté obrazce','Klepnutím další obrazec.','#120a04'],
+ ['Překvapení','Klepnutím další obrazec.','#07070d']];
 let cleanup=()=>{};
 
 function env(){
@@ -172,7 +171,6 @@ function maurer(e){
     const i=picked[round]??=deck('zlate',SHAPES.length),[n,d]=SHAPES[i];
     const R=Math.min(s.w*.45,s.h*.3),cx=s.w/2,cy=s.h*.4;
     const at=a=>{const r=R*Math.sin(n*a);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
-    card.querySelector('p').textContent=`Obrazec ${i+1} z 60. Klepnutím další.`;
     const web=[],edge=[];
     for(let k=0;k<360;k++)web.push(line(4,u=>{const a=at(k*d*Math.PI/180),b=at((k+1)*d*Math.PI/180);return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]},`hsl(${28+i%8*5},95%,65%)`,.8));
     edge.push(line(1000,u=>at(u*TAU),'#ff7a59',1.8));
@@ -214,7 +212,6 @@ function rainbow(e){
     const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
     const m=Math.min(s.w*.92/(x1-x0),s.h*.64/(y1-y0));
     const P=pts.map(([x,y])=>[s.w/2+(x-(x0+x1)/2)*m,s.h*.4+(y-(y0+y1)/2)*m]);
-    card.querySelector('p').textContent=`Obrazec ${i+1} z 48. Klepnutím další.`;
     const parts=[];
     for(let k=0;k<N;k+=6)parts.push({p:P.slice(k,k+7),c:`hsl(${k/N*360},95%,62%)`,w:.9});
     return[0,1,2].map(j=>Object.assign(parts.slice(j*300,(j+1)*300),{px:100}));
@@ -238,10 +235,10 @@ function show(){
   card.hidden=!n;
   if(!n){
     const m=document.createElement('nav');m.id='menu';
-    m.innerHTML='<h1>Kniha světel</h1>'+SCENES.slice(1).map((v,i)=>`<a href="?scena=${i+1}">${v[0]}</a>`).join('');
+    m.innerHTML='<h1>Miluju tě</h1>'+SCENES.slice(1).map((v,i)=>`<a href="?scena=${i+1}">${v[0]}</a>`).join('');
     document.body.append(m);return;
   }
-  card.innerHTML=`<h1>${title}</h1><p>${text}</p><a href="?scena=0">Všechny scény</a>${n<3?` &nbsp; <a href="?scena=${n}">Nakreslit znovu</a>`:''}`;
+  card.innerHTML='<a href="?scena=0">zpět</a>';
   if(n<3)turtle(e,n===1?heart:rose,false,n===1?fallHeart:fallPetal);else [sakura,maurer,rainbow][n-3](e);
 }
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="?scena"]');if(a){ev.preventDefault();history.pushState(null,'',a.getAttribute('href'));show()}});
