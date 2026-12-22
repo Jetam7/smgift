@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0714">
+<title>Kniha světel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;touch-action:none;background:#0a0714;color:#f4e6cf;font-family:'Playfair Display',Georgia,serif;user-select:none;-webkit-user-select:none}
+#stage,canvas.full{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#card{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:460px;margin:auto;padding:14px 18px;text-align:center;background:#140c1ea6;border:1px solid #d9b56a44;border-radius:4px 22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none;z-index:3}
+h1{font-weight:500;font-size:1.3rem}
+#card p{font-style:italic;font-size:.9rem;opacity:.8;margin-top:5px;line-height:1.45}
+a{color:#e8c988}
+#card a{pointer-events:auto;display:inline-block;margin-top:8px;font-size:.8rem}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:20px 24px calc(20px + env(safe-area-inset-bottom));max-width:460px;margin:auto;z-index:2}
+#menu h1{text-align:center;margin-bottom:10px;font-size:1.7rem}
+#menu a{display:block;text-decoration:none;padding:min(2vh,15px) 18px;border-left:2px solid #d9b56a;background:linear-gradient(90deg,#ffffff12,transparent)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="card"></div>
+<script type="module">
+const $=id=>document.getElementById(id), stage=$('stage'), card=$('card');
+const TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a), DPR=()=>Math.min(devicePixelRatio||1,2);
+const SCENES=[
+ ['Kniha světel','',''],
+ ['Srdce, čára po čáře','Klepni a táhni prstem, ať se sypou srdíčka.','#2b0f4a'],
+ ['Růže, která se otevírá','Klepni a táhni prstem mezi padajícími lístky.','#0e1a52'],
+ ['Sakura na dotek','Klepni nebo táhni prstem a větve porostou dál.','#1a0b22'],
+ ['Zlatá vlna','Klepnutím další obrazec.','#120a04'],
+ ['Duhové obrazce','Klepnutím další obrazec.','#07070d']];
+let cleanup=()=>{};
+
+function env(){
+  const ac=new AbortController(); let raf=0;
+  return {ac,
+    on:(t,type,fn)=>t.addEventListener(type,fn,{signal:ac.signal}),
+    loop(fn){let last=performance.now();const f=now=>{raf=requestAnimationFrame(f);const dt=Math.min((now-last)/16.67,3);last=now;fn(now/1000,dt)};raf=requestAnimationFrame(f)},
+    stop(){cancelAnimationFrame(raf);ac.abort()}};
+}
+function canvas2d(e,onResize){
+  const c=document.createElement('canvas');c.className='full';stage.append(c);
+  const s={c,x:c.getContext('2d'),w:0,h:0,d:1};
+  const size=()=>{s.w=innerWidth;s.h=innerHeight;s.d=DPR();c.width=s.w*s.d;c.height=s.h*s.d;s.x.setTransform(s.d,0,0,s.d,0,0);onResize&&onResize(s)};
+  size();e.on(window,'resize',size);return s;
+}
+
+// kreslení čarami, několik per najednou
+const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+function turtle(e,build,onDone,fx){
+  const layer=document.createElement('canvas'),lx=layer.getContext('2d');
+  let s,pens=[],round=0,wait=0;
+  const reset=()=>{if(!s)return;layer.width=s.c.width;layer.height=s.c.height;lx.setTransform(s.d,0,0,s.d,0,0);lx.lineCap=lx.lineJoin='round';wait=0;
+    pens=build(s,round).map(q=>({q,i:0,k:1,acc:0,at:q[0].p[0],ang:0,v:q.px||(q.sec?q.reduce((a,l)=>a+l.p.reduce((m,v,j)=>j?m+dist(l.p[j-1],v):0,0),0)/(q.sec*60):30)}))};
+  s=canvas2d(e,()=>reset());reset();
+  const next=()=>{round++;reset()};
+  // po dokreslení padají tvary a reagují na prst
+  const bits=[];let down=false;
+  const add=(x,y,vx,vy)=>{if(bits.length<90)bits.push({x,y,vx,vy,a:rnd(0,TAU),m:rnd(7,13)})};
+  if(fx){
+    e.on(s.c,'pointerdown',ev=>{down=true;for(let i=0;i<14;i++)add(ev.clientX,ev.clientY,rnd(-3,3),rnd(-4,1))});
+    e.on(s.c,'pointermove',ev=>{if(!down)return;add(ev.clientX,ev.clientY,rnd(-1,1),rnd(-1,1));
+      for(const b of bits){const dx=b.x-ev.clientX,dy=b.y-ev.clientY,k=Math.hypot(dx,dy);if(k<70&&k>1){b.vx+=dx/k*.8;b.vy+=dy/k*.8}}});
+    for(const t of['pointerup','pointercancel'])e.on(window,t,()=>down=false);
+  }else e.on(s.c,'pointerup',next);
+  e.loop((t,dt)=>{
+    let busy=false;
+    for(const n of pens){
+      if(n.i<n.q.length)n.acc+=n.v*dt;
+      while(n.i<n.q.length){
+        const {p,c,w}=n.q[n.i],a=p[n.k-1],b=p[n.k],len=dist(a,b);
+        if(len>n.acc)break;
+        lx.strokeStyle=c;lx.lineWidth=w;lx.beginPath();lx.moveTo(...a);lx.lineTo(...b);lx.stroke();
+        n.acc-=len;n.at=b;if(len)n.ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+        if(++n.k>=p.length){n.i++;n.k=1}
+      }
+      busy||=n.i<n.q.length;
+    }
+    const x=s.x;x.clearRect(0,0,s.w,s.h);x.drawImage(layer,0,0,s.w,s.h);
+    if(fx){
+      if(!busy&&bits.length<22&&Math.random()<.09*dt)add(rnd(0,s.w),-15,rnd(-.3,.3),1);
+      for(let i=bits.length;i--;){
+        const b=bits[i];b.vx*=.98;b.vy+=(1.2-b.vy)*.025*dt;b.x+=(b.vx+Math.sin(t*1.5+b.a)*.5)*dt;b.y+=b.vy*dt;b.a+=.015*dt;
+        if(b.y>s.h+20){bits.splice(i,1);continue}
+        x.save();x.translate(b.x,b.y);x.rotate(Math.sin(b.a*2)*.8);x.strokeStyle=fx.color;x.lineWidth=1.4;x.beginPath();
+        for(let j=0;j<=30;j++){const [u,v]=fx.shape(j/30*TAU);x.lineTo(u*b.m,v*b.m)}
+        x.stroke();x.restore();
+      }
+    }
+    if(onDone&&!busy&&(wait+=dt)>1200)next();
+  });
+}
+const line=(n,fn,c,w)=>({p:Array.from({length:n+1},(_,i)=>fn(i/n)),c,w});
+const pen=(sec,list)=>Object.assign(list,{sec});
+
+function heart(s){
+  const R=Math.min(s.w/35,s.h/55),cx=s.w/2,cy=s.h*.38;
+  const P=(a,k)=>[cx+R*k*16*Math.sin(a)**3,cy-R*k*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))];
+  const nest=(n,phase)=>line(200,u=>P(phase+u*TAU,1-n*.05),`hsl(${345-n*3},95%,${58+n}%)`,n?1.2:2.5);
+  const even=[],odd=[],rays=[];
+  for(let n=0;n<18;n++)(n%2?odd:even).push(nest(n,n%2?Math.PI:0));
+  for(let j=0;j<120;j++){const a=j/120*TAU;rays.push(line(12,u=>P(a+u*.5*Math.sin(a),1-u*.9),'#ff6f9955',.8))}
+  return[even,odd,rays,around(s,miniHeart,'#ff6f99')];
+}
+
+// parametrická 3D růže promítnutá do roviny
+function rose(s){
+  const R=Math.min(s.w*.47,s.h*.27),cx=s.w/2,cy=s.h*.34,E=.95;
+  const mod=(a,b)=>(a%b+b)%b;
+  const P=(x,th)=>{
+    const f=Math.PI/2*Math.exp(-th/(8*Math.PI)),X=1-.5*(1.25*(1-mod(3.6*th,TAU)/Math.PI)**2-.25)**2;
+    const y=1.95653*x*x*(1.27689*x-1)**2*Math.sin(f),r=X*(x*Math.sin(f)+y*Math.cos(f)),z=X*(x*Math.cos(f)-y*Math.sin(f));
+    return[cx+R*r*Math.sin(th),cy-R*((z-.4)*Math.cos(E)+r*Math.cos(th)*Math.sin(E))];
+  };
+  const A=-2*Math.PI,B=15*Math.PI,along=(x,c,w)=>line(1600,u=>P(x,A+u*(B-A)),c,w);
+  const veins=[];
+  for(let j=0;j<330;j++){const th=A+j/330*(B-A);veins.push(line(14,u=>P(.25+.75*u,th),'#e0306e55',.7))}
+  const bottom=s.h*.86,top=cy+R*.3;
+  const stem=u=>[cx+Math.sin(u*Math.PI)*R*.18,bottom+(top-bottom)*u];
+  const green=[line(120,stem,'#4fd1a0',3)];
+  for(const [u,d] of[[.25,-1],[.5,1]]){
+    const [bx,by]=stem(u),L=R*.75;
+    const leaf=(v,k)=>[bx+d*L*v,by-L*.45*v+k*L*.28*Math.sin(Math.PI*v)*(1-v*.3)];
+    for(const k of[1,.66,.33,0,-.33,-.66,-1])green.push(line(40,v=>leaf(v,k),'#4fd1a0aa',k===0||Math.abs(k)===1?1.4:.7));
+  }
+  return[[along(1,'#ff5c93',1.5),along(.85,'#f0447f99',.9),along(.7,'#d9337599',.8),along(.5,'#b62a7088',.8)],veins,green,around(s,miniFlower,'#ff7fab')];
+}
+
+function sakura(e){
+  const layer=document.createElement('canvas'),lx=layer.getContext('2d');
+  const s=canvas2d(e,s=>{const old=document.createElement('canvas');old.width=layer.width;old.height=layer.height;if(old.width)old.getContext('2d').drawImage(layer,0,0);layer.width=s.c.width;layer.height=s.c.height;if(old.width)lx.drawImage(old,0,0);lx.setTransform(s.d,0,0,s.d,0,0)});
+  let br=[],fl=[],last=null;const nodes=[];const petals=[];
+  const branch=(x,y,a,len,w,depth)=>br.push({x,y,a,len,w,depth,p:0,bend:rnd(-.25,.25)});
+  const nearest=(x,y)=>nodes.reduce((m,q)=>Math.hypot(q.x-x,q.y-y)<Math.hypot(m.x-x,m.y-y)?q:m);
+  const grow=(fx,fy,off=0)=>{if(br.length>=120)return;const q=nearest(fx,fy),a=Math.hypot(fx-q.x,fy-q.y)>4?Math.atan2(fy-q.y,fx-q.x):q.a;branch(q.x,q.y,a+off+rnd(-.3,.3),rnd(38,62),Math.max(2.5,Math.min(5,q.w)),3)};
+  const petal=(x,r,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-r*.8,-r*.4,-r*.6,-r*1.2,-r*.15,-r);x.lineTo(0,-r*.84);x.lineTo(r*.15,-r);x.bezierCurveTo(r*.6,-r*1.2,r*.8,-r*.4,0,0);x.fill()};
+  const flower=(x,f,k)=>{x.save();x.translate(f.x,f.y);x.rotate(f.a+k);for(let i=0;i<5;i++){x.rotate(TAU/5);petal(x,f.r*k,f.c)}x.fillStyle='#ffd36e';x.beginPath();x.arc(0,0,f.r*.18*k,0,TAU);x.fill();x.restore()};
+  const bloom=(x,y)=>fl.push({x:x+rnd(-6,6),y:y+rnd(-6,6),a:rnd(0,TAU),r:rnd(7,13),c:['#ffd1e0','#ffb3cc','#fff0f4','#f58fb4'][rnd(0,4)|0],p:0});
+  e.on(s.c,'pointerdown',ev=>{last=[ev.clientX,ev.clientY];grow(...last);grow(...last,rnd(.8,1.4)*(Math.random()<.5?-1:1))});
+  e.on(s.c,'pointermove',ev=>{if(last&&Math.hypot(ev.clientX-last[0],ev.clientY-last[1])>55){last=[ev.clientX,ev.clientY];grow(...last)}});
+  for(const n of['pointerup','pointercancel'])e.on(window,n,()=>last=null);
+  nodes.push({x:s.w*.5,y:s.h*.72,a:-Math.PI/2,w:5});
+  branch(s.w*.5,s.h*.72,-Math.PI/2,rnd(38,62),5,4);
+  e.loop((t,dt)=>{
+    const next=[],cur=br;br=next;
+    for(const b of cur){
+      const p=Math.min(1,b.p+.055*dt),at=q=>{const a=b.a+b.bend*q;return[b.x+Math.cos(a)*b.len*q,b.y+Math.sin(a)*b.len*q]};
+      lx.strokeStyle='#76495a';lx.lineCap='round';lx.lineWidth=b.w;lx.beginPath();lx.moveTo(...at(b.p));lx.lineTo(...at(p));lx.stroke();b.p=p;
+      if(p<1){next.push(b);continue}
+      const [x,y]=at(1),a=b.a+b.bend;
+      nodes.push({x,y,a,w:b.w});
+      if(b.depth){for(const side of[-1,1])if(side<0||Math.random()<.8)branch(x,y,a+side*rnd(.25,.75),b.len*rnd(.65,.85),b.w*.68,b.depth-1);if(b.depth<3)bloom(x,y)}
+      else{bloom(x,y);bloom(x,y)}
+    }
+    fl=fl.filter(f=>{f.p+=.025*dt;if(f.p<1)return true;flower(lx,f,1);return false});
+    const x=s.x;x.clearRect(0,0,s.w,s.h);x.drawImage(layer,0,0,s.w,s.h);
+    for(const f of fl)flower(x,f,f.p);
+    if(petals.length<12&&Math.random()<.025*dt)petals.push({x:rnd(0,s.w),y:-12,a:rnd(0,TAU),v:rnd(.6,1.4)});
+    for(let i=petals.length;i--;){const q=petals[i];q.y+=q.v*dt;q.x+=(Math.sin(t+q.a)+.5)*.8*dt;q.a+=.02*dt;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.scale(1,Math.cos(q.a*2));petal(x,11,'#ffc2d6cc');x.restore();if(q.y>s.h+12)petals.splice(i,1)}
+  });
+}
+
+// 60 obrazců Maurerovy růže
+const SHAPES=[2,3,4,5,6,7].flatMap(n=>[19,29,31,37,39,41,47,71,97,101].map(d=>[n,d]));
+function maurer(e){
+  const picked=[];
+  turtle(e,(s,round)=>{
+    const i=picked[round]??=deck('zlate',SHAPES.length),[n,d]=SHAPES[i];
+    const R=Math.min(s.w*.45,s.h*.3),cx=s.w/2,cy=s.h*.4;
+    const at=a=>{const r=R*Math.sin(n*a);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+    card.querySelector('p').textContent=`Obrazec ${i+1} z 60. Klepnutím další.`;
+    const web=[],edge=[];
+    for(let k=0;k<360;k++)web.push(line(4,u=>{const a=at(k*d*Math.PI/180),b=at((k+1)*d*Math.PI/180);return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]},`hsl(${28+i%8*5},95%,65%)`,.8));
+    edge.push(line(1000,u=>at(u*TAU),'#ff7a59',1.8));
+    return[pen(7,web),pen(7,edge)];
+  },true);
+}
+
+// ozdoby okolo: malá srdce nebo květy
+function around(s,shape,color){
+  const m=Math.max(12,Math.min(s.w,s.h)*.035);
+  const spots=s.w>s.h?[[.07,.14,1],[.19,.32,.6],[.09,.55,.8],[.23,.7,1.1],[.93,.16,.8],[.8,.28,1.2],[.91,.52,.6],[.77,.68,1]]
+    :[[.1,.07,1],[.9,.1,.8],[.5,.05,.6],[.1,.68,.8],[.9,.66,1]];
+  return spots.map(([x,y,k])=>line(160,u=>{const [a,b]=shape(u*TAU);return[s.w*x+a*m*k,s.h*y+b*m*k]},color,1.3));
+}
+const miniHeart=a=>[Math.sin(a)**3,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16];
+const miniFlower=a=>{const r=Math.cos(4*a)*1.2;return[r*Math.cos(a),r*Math.sin(a)]};
+
+const fallHeart={shape:miniHeart,color:'#ff7a9c'};
+const fallPetal={shape:a=>[Math.sin(a)*.7*Math.sin(a/2),-Math.cos(a)],color:'#ff8fbe'};
+
+// duhové obrazce různých tvarů
+const rot=(t,r,R,d)=>[((R-r)*Math.cos(t)+d*Math.cos((R-r)/r*t))/(R-r+d),((R-r)*Math.sin(t)-d*Math.sin((R-r)/r*t))/(R-r+d)];
+function figure(type,v){
+  const R=[23,29,31,37,41,43,47,53][v],r=[7,11,13,17,11,7,13,17][v];
+  const spiro=u=>rot(u*TAU*r,r,R,r*2.2);
+  const shaped=fn=>u=>{const [x,y]=spiro(u),rad=Math.hypot(x,y),a=Math.atan2(y,x);return fn(rad,a)};
+  if(type===0){const n=3+v%4,c=TAU/n;return shaped((p,a)=>{const k=p*Math.cos(c/2)/Math.cos((a+TAU)%c-c/2);return[k*Math.sin(a),-k*Math.cos(a)]})}
+  if(type===1)return shaped((p,a)=>{const k=p*(1+.5*Math.cos((4+v%5)*a));return[k*Math.cos(a),k*Math.sin(a)]});
+  if(type===2)return shaped((p,a)=>{const [x,y]=miniHeart(a+Math.PI);return[p*x,p*y]});
+  if(type===3){const a=[3,5,5,7,7,9,9,11][v],b=a+[1,1,2,2,3,2,4,3][v];return u=>{const t=u*TAU,k=.72+.28*Math.cos(31*t);return[k*Math.sin(a*t),k*Math.sin(b*t+.6)]}}
+  if(type===4){const k=3+v;return u=>{const t=u*24*Math.PI,p=Math.exp(Math.sin(t))-2*Math.cos((k>6?6:4)*t)+Math.sin((2*t-Math.PI)/24)**(2*(v%3)+3)*(1+v%2);return[p*Math.sin(t),-p*Math.cos(t)]}}
+  const g=2+v%5,j=g+1+v%3;return u=>{const t=u*60*Math.PI,q=Math.exp(-u*1.6);return[q*(Math.sin(g*t/2)+Math.sin((j*t)/2+.02*t)),q*(Math.sin(j*t/2+1.6)+Math.sin(g*t/2+.8))]};
+}
+function rainbow(e){
+  const picked=[];
+  turtle(e,(s,round)=>{
+    const i=picked[round]??=deck('duhove',48),fn=figure(i%6,(i/6|0)),N=5400;
+    const pts=Array.from({length:N+1},(_,k)=>fn(k/N));
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const m=Math.min(s.w*.92/(x1-x0),s.h*.64/(y1-y0));
+    const P=pts.map(([x,y])=>[s.w/2+(x-(x0+x1)/2)*m,s.h*.4+(y-(y0+y1)/2)*m]);
+    card.querySelector('p').textContent=`Obrazec ${i+1} z 48. Klepnutím další.`;
+    const parts=[];
+    for(let k=0;k<N;k+=6)parts.push({p:P.slice(k,k+7),c:`hsl(${k/N*360},95%,62%)`,w:.9});
+    return[0,1,2].map(j=>Object.assign(parts.slice(j*300,(j+1)*300),{px:100}));
+  },true);
+}
+
+// zamíchaný balíček: nic se neopakuje, dokud neprojdou všechny (i po novém načtení)
+function deck(key,n){
+  let q;try{q=JSON.parse(localStorage.getItem(key))}catch{}
+  if(!q?.length)q=Array.from({length:n},(_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+  const v=q.pop();try{localStorage.setItem(key,JSON.stringify(q))}catch{}
+  return v;
+}
+function show(){
+  cleanup();const e=env();
+  cleanup=()=>e.stop();
+  stage.innerHTML='';$('menu')?.remove();
+  let n=Number(new URLSearchParams(location.search).get('scena'));if(!SCENES[n])n=0;
+  const [title,text,bg]=SCENES[n];
+  document.body.style.background=n===1||n===2?'radial-gradient(ellipse at center,#000 55%,#0b0b0d 75%,#45454d 125%)':`radial-gradient(circle at 50% 35%,${bg||'#26123a'},#05030a 80%)`;
+  card.hidden=!n;
+  if(!n){
+    const m=document.createElement('nav');m.id='menu';
+    m.innerHTML='<h1>Kniha světel</h1>'+SCENES.slice(1).map((v,i)=>`<a href="?scena=${i+1}">${v[0]}</a>`).join('');
+    document.body.append(m);return;
+  }
+  card.innerHTML=`<h1>${title}</h1><p>${text}</p><a href="?scena=0">Všechny scény</a>${n<3?` &nbsp; <a href="?scena=${n}">Nakreslit znovu</a>`:''}`;
+  if(n<3)turtle(e,n===1?heart:rose,false,n===1?fallHeart:fallPetal);else [sakura,maurer,rainbow][n-3](e);
+}
+document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="?scena"]');if(a){ev.preventDefault();history.pushState(null,'',a.getAttribute('href'));show()}});
+addEventListener('popstate',show);
+show();
+</script>
+</body>
+</html>
