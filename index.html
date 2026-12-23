@@ -1,252 +1,514 @@
 <!DOCTYPE html>
 <html lang="cs">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0a0714">
-<title>Miluju tě</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;touch-action:none;background:#0a0714;color:#f4e6cf;font-family:'Playfair Display',Georgia,serif;user-select:none;-webkit-user-select:none}
-#stage,canvas.full{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#card{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:3}
-h1{font-weight:500;font-size:1.3rem}
-a{color:#e8c988}
-#card p{text-shadow:0 0 8px #000,0 0 3px #000;font-style:italic;font-size:1.05rem;line-height:1.4;padding:0 16px}
-#card a{margin-top:8px;pointer-events:auto;display:inline-block;padding:6px 18px;font-size:.85rem;text-decoration:none;border:1px solid #ffffff33;border-radius:20px}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:20px 24px calc(20px + env(safe-area-inset-bottom));max-width:460px;margin:auto;z-index:2}
-#menu h1{text-align:center;margin-bottom:10px;font-size:1.7rem}
-#menu a{display:block;text-decoration:none;padding:min(2vh,15px) 18px;border-left:2px solid #d9b56a;background:linear-gradient(90deg,#ffffff12,transparent)}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport"
+        content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta name="theme-color" content="#000">
+    <title>Miluju tě</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            touch-action: none;
+            background: #000;
+            color: #f4e6cf;
+            font-family: 'Playfair Display', Georgia, serif;
+            user-select: none;
+            -webkit-user-select: none
+        }
+
+        #stage,
+        canvas.full {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none
+        }
+
+        #card {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: calc(14px + env(safe-area-inset-bottom));
+            text-align: center;
+            pointer-events: none;
+            z-index: 3
+        }
+
+        h1 {
+            font-weight: 500;
+            font-size: 1.3rem
+        }
+
+        a {
+            color: #e8c988
+        }
+
+        #card p {
+            text-shadow: 0 0 8px #000, 0 0 3px #000;
+            font-style: italic;
+            font-size: 1.05rem;
+            line-height: 1.4;
+            padding: 0 16px
+        }
+
+        #card a {
+            margin-top: 8px;
+            pointer-events: auto;
+            display: inline-block;
+            padding: 6px 18px;
+            font-size: .85rem;
+            text-decoration: none;
+            border: 1px solid #ffffff33;
+            border-radius: 20px
+        }
+
+        #menu {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 9px;
+            padding: 20px 24px calc(20px + env(safe-area-inset-bottom));
+            max-width: 460px;
+            margin: auto;
+            z-index: 2
+        }
+
+        #menu h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1.7rem
+        }
+
+        #menu a {
+            display: block;
+            text-decoration: none;
+            padding: min(2vh, 15px) 18px;
+            border-left: 2px solid #d9b56a;
+            background: linear-gradient(90deg, #ffffff12, transparent)
+        }
+    </style>
 </head>
+
 <body>
-<div id="stage"></div>
-<div id="card"></div>
-<script type="module">
-const $=id=>document.getElementById(id), stage=$('stage'), card=$('card');
-const TAU=Math.PI*2, rnd=(a,b)=>a+Math.random()*(b-a), DPR=()=>Math.min(devicePixelRatio||1,2);
-const SCENES=[
- ['Miluju tě','',''],
- ['Srdíčko','Klepni a táhni prstem, ať se sypou srdíčka.','#2b0f4a'],
- ['Růže','Klepni a táhni prstem mezi padajícími lístky.','#0e1a52'],
- ['Sakura','Klepni nebo táhni prstem a větve porostou dál.','#1a0b22'],
- ['Zlaté obrazce','Klepnutím další obrazec.','#120a04'],
- ['Překvapení','Klepnutím další obrazec.','#07070d']];
-let cleanup=()=>{};
+    <div id="stage"></div>
+    <div id="card"></div>
+    <script type="module">
+        const $ = id => document.getElementById(id), stage = $('stage'), card = $('card');
+        const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), DPR = () => Math.min(devicePixelRatio || 1, 2);
+        const SCENES = [
+            ['Miluju tě', '', ''],
+            ['Srdíčko', 'Klepni a táhni prstem, ať se sypou srdíčka.', '#2b0f4a'],
+            ['Růže', 'Klepni a táhni prstem mezi padajícími lístky.', '#0e1a52'],
+            ['Sakura', 'Klepni nebo táhni prstem a větve porostou dál.', '#1a0b22'],
+            ['List', '', '#000'],
+            ['Motýl', '', '#000'],
+            ['Květinka', '', '#000'],
+            ['Překvapení', '', '#07070d'],
+            ['Hledík', '', '#000']];
+        let cleanup = () => { };
 
-function env(){
-  const ac=new AbortController(); let raf=0;
-  return {ac,
-    on:(t,type,fn)=>t.addEventListener(type,fn,{signal:ac.signal}),
-    loop(fn){let last=performance.now();const f=now=>{raf=requestAnimationFrame(f);const dt=Math.min((now-last)/16.67,3);last=now;fn(now/1000,dt)};raf=requestAnimationFrame(f)},
-    stop(){cancelAnimationFrame(raf);ac.abort()}};
-}
-function canvas2d(e,onResize){
-  const c=document.createElement('canvas');c.className='full';stage.append(c);
-  const s={c,x:c.getContext('2d'),w:0,h:0,d:1};
-  const size=()=>{s.w=innerWidth;s.h=innerHeight;s.d=DPR();c.width=s.w*s.d;c.height=s.h*s.d;s.x.setTransform(s.d,0,0,s.d,0,0);onResize&&onResize(s)};
-  size();e.on(window,'resize',size);return s;
-}
+        function env() {
+            const ac = new AbortController(); let raf = 0;
+            return {
+                ac,
+                on: (t, type, fn) => t.addEventListener(type, fn, { signal: ac.signal }),
+                loop(fn) { let last = performance.now(); const f = now => { raf = requestAnimationFrame(f); const dt = Math.min((now - last) / 16.67, 3); last = now; fn(now / 1000, dt) }; raf = requestAnimationFrame(f) },
+                stop() { cancelAnimationFrame(raf); ac.abort() }
+            };
+        }
+        function canvas2d(e, onResize) {
+            const c = document.createElement('canvas'); c.className = 'full'; stage.append(c);
+            const s = { c, x: c.getContext('2d'), w: 0, h: 0, d: 1 };
+            const size = () => { s.w = innerWidth; s.h = innerHeight; s.d = DPR(); c.width = s.w * s.d; c.height = s.h * s.d; s.x.setTransform(s.d, 0, 0, s.d, 0, 0); onResize && onResize(s) };
+            size(); e.on(window, 'resize', size); return s;
+        }
 
-// kreslení čarami, několik per najednou
-const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
-function turtle(e,build,onDone,fx){
-  const layer=document.createElement('canvas'),lx=layer.getContext('2d');
-  let s,pens=[],round=0,wait=0;
-  const reset=()=>{if(!s)return;layer.width=s.c.width;layer.height=s.c.height;lx.setTransform(s.d,0,0,s.d,0,0);lx.lineCap=lx.lineJoin='round';wait=0;
-    pens=build(s,round).map(q=>({q,i:0,k:1,acc:0,at:q[0].p[0],ang:0,v:q.px||(q.sec?q.reduce((a,l)=>a+l.p.reduce((m,v,j)=>j?m+dist(l.p[j-1],v):0,0),0)/(q.sec*60):30)}))};
-  s=canvas2d(e,()=>reset());reset();
-  const next=()=>{round++;reset()};
-  // po dokreslení padají tvary a reagují na prst
-  const bits=[];let down=false;
-  const add=(x,y,vx,vy)=>{if(bits.length<90)bits.push({x,y,vx,vy,a:rnd(0,TAU),m:rnd(7,13)})};
-  if(fx){
-    e.on(s.c,'pointerdown',ev=>{down=true;for(let i=0;i<14;i++)add(ev.clientX,ev.clientY,rnd(-3,3),rnd(-4,1))});
-    e.on(s.c,'pointermove',ev=>{if(!down)return;add(ev.clientX,ev.clientY,rnd(-1,1),rnd(-1,1));
-      for(const b of bits){const dx=b.x-ev.clientX,dy=b.y-ev.clientY,k=Math.hypot(dx,dy);if(k<70&&k>1){b.vx+=dx/k*.8;b.vy+=dy/k*.8}}});
-    for(const t of['pointerup','pointercancel'])e.on(window,t,()=>down=false);
-  }else e.on(s.c,'pointerup',next);
-  e.loop((t,dt)=>{
-    let busy=false;
-    for(const n of pens){
-      if(n.i<n.q.length)n.acc+=n.v*dt;
-      while(n.i<n.q.length){
-        const {p,c,w}=n.q[n.i],a=p[n.k-1],b=p[n.k],len=dist(a,b);
-        if(len>n.acc)break;
-        lx.strokeStyle=c;lx.lineWidth=w;lx.beginPath();lx.moveTo(...a);lx.lineTo(...b);lx.stroke();
-        n.acc-=len;n.at=b;if(len)n.ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-        if(++n.k>=p.length){n.i++;n.k=1}
-      }
-      busy||=n.i<n.q.length;
-    }
-    const x=s.x;x.clearRect(0,0,s.w,s.h);x.drawImage(layer,0,0,s.w,s.h);
-    if(fx){
-      if(!busy&&bits.length<22&&Math.random()<.09*dt)add(rnd(0,s.w),-15,rnd(-.3,.3),1);
-      for(let i=bits.length;i--;){
-        const b=bits[i];b.vx*=.98;b.vy+=(1.2-b.vy)*.025*dt;b.x+=(b.vx+Math.sin(t*1.5+b.a)*.5)*dt;b.y+=b.vy*dt;b.a+=.015*dt;
-        if(b.y>s.h+20){bits.splice(i,1);continue}
-        x.save();x.translate(b.x,b.y);x.rotate(Math.sin(b.a*2)*.8);x.strokeStyle=fx.color;x.lineWidth=1.4;x.beginPath();
-        for(let j=0;j<=30;j++){const [u,v]=fx.shape(j/30*TAU);x.lineTo(u*b.m,v*b.m)}
-        x.stroke();x.restore();
-      }
-    }
-    if(onDone&&!busy&&(wait+=dt)>1200)next();
-  });
-}
-const line=(n,fn,c,w)=>({p:Array.from({length:n+1},(_,i)=>fn(i/n)),c,w});
-const pen=(sec,list)=>Object.assign(list,{sec});
+        // kreslení čarami, několik per najednou
+        const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+        function turtle(e, build, onDone, fx) {
+            const layer = document.createElement('canvas'), lx = layer.getContext('2d');
+            const wl = document.createElement('canvas'), wx = wl.getContext('2d');
+            let s, pens = [], round = 0, wait = 0, flap = false, phase = 0, boost = 0;
+            const reset = () => {
+                if (!s) return; layer.width = s.c.width; layer.height = s.c.height; lx.setTransform(s.d, 0, 0, s.d, 0, 0); lx.lineCap = lx.lineJoin = 'round'; wait = 0; wl.width = s.c.width; wl.height = s.c.height; wx.setTransform(s.d, 0, 0, s.d, 0, 0); wx.lineCap = wx.lineJoin = 'round';
+                const built = build(s, round); flap = built.some(q => q[0].wing); pens = built.map(q => ({ q, i: 0, k: 1, acc: 0, at: q[0].p[0], ang: 0, v: q.px || (q.sec ? q.reduce((a, l) => a + l.p.reduce((m, v, j) => j ? m + dist(l.p[j - 1], v) : 0, 0), 0) / (q.sec * 60) : 30) }))
+            };
+            s = canvas2d(e, () => reset()); reset();
+            const next = () => { round++; reset() };
+            // po dokreslení padají tvary a reagují na prst
+            const bits = []; let down = false;
+            const add = (x, y, vx, vy) => { if (bits.length < 90) bits.push({ x, y, vx, vy, a: rnd(0, TAU), m: rnd(7, 13) }) };
+            if (fx) {
+                e.on(s.c, 'pointerdown', ev => { down = true; boost = 1; for (let i = 0; i < 14; i++)add(ev.clientX, ev.clientY, rnd(-3, 3), rnd(-4, 1)) });
+                e.on(s.c, 'pointermove', ev => {
+                    if (!down) return; add(ev.clientX, ev.clientY, rnd(-1, 1), rnd(-1, 1));
+                    for (const b of bits) { const dx = b.x - ev.clientX, dy = b.y - ev.clientY, k = Math.hypot(dx, dy); if (k < 70 && k > 1) { b.vx += dx / k * .8; b.vy += dy / k * .8 } }
+                });
+                for (const t of ['pointerup', 'pointercancel']) e.on(window, t, () => down = false);
+            } else e.on(s.c, 'pointerup', next);
+            e.loop((t, dt) => {
+                let busy = false;
+                for (const n of pens) {
+                    if (n.i < n.q.length) n.acc += n.v * dt;
+                    while (n.i < n.q.length) {
+                        const { p, c, w } = n.q[n.i], a = p[n.k - 1], b = p[n.k], len = dist(a, b);
+                        if (len > n.acc) break;
+                        const g = n.q[n.i].wing ? wx : lx; g.globalCompositeOperation = n.q[n.i].under ? 'destination-over' : 'source-over'; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+                        n.acc -= len; n.at = b; if (len) n.ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+                        if (++n.k >= p.length) { n.i++; n.k = 1 }
+                    }
+                    busy ||= n.i < n.q.length;
+                }
+                const x = s.x; x.clearRect(0, 0, s.w, s.h); const done = !busy; boost *= .97; phase += dt * (.07 + boost * .22);
+                const bob = flap && done ? Math.sin(phase * .5) * 7 : 0, k = flap && done ? .62 + .38 * Math.cos(phase) : 1;
+                x.drawImage(layer, 0, bob, s.w, s.h);
+                if (flap) for (const d of [0, 1]) { x.save(); x.translate(s.w / 2, bob); x.scale(k, 1); x.drawImage(wl, d * wl.width / 2, 0, wl.width / 2, wl.height, (d - 1) * s.w / 2, 0, s.w / 2, s.h); x.restore() }
+                if (fx) {
+                    if (!busy && bits.length < 22 && Math.random() < .09 * dt) add(rnd(0, s.w), fx.fly ? s.h + 15 : -15, rnd(-.3, .3), fx.fly ? -1 : 1);
+                    for (let i = bits.length; i--;) {
+                        const b = bits[i]; b.vx *= .98; b.vy += ((fx.fly ? -1.1 : 1.2) - b.vy) * .025 * dt; b.x += (b.vx + Math.sin(t * 1.5 + b.a) * .5) * dt; b.y += b.vy * dt; b.a += .015 * dt;
+                        if (b.y > s.h + 20 || b.y < -30) { bits.splice(i, 1); continue }
+                        x.save(); x.translate(b.x, b.y); x.rotate(Math.sin(b.a * 2) * .8); if (fx.fly) x.scale(.3 + .7 * Math.abs(Math.sin(t * 9 + b.a)), 1); x.strokeStyle = fx.color; x.lineWidth = 1.4; x.beginPath();
+                        for (let j = 0; j <= 30; j++) { const [u, v] = fx.shape(j / 30 * TAU); x.lineTo(u * b.m, v * b.m) }
+                        x.stroke(); x.restore();
+                    }
+                }
+                if (onDone && !busy && (wait += dt) > 1200) next();
+            });
+        }
+        const line = (n, fn, c, w) => ({ p: Array.from({ length: n + 1 }, (_, i) => fn(i / n)), c, w });
+        const pen = (sec, list) => Object.assign(list, { sec });
 
-function heart(s){
-  const R=Math.min(s.w/35,s.h/55),cx=s.w/2,cy=s.h*.38;
-  const P=(a,k)=>[cx+R*k*16*Math.sin(a)**3,cy-R*k*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))];
-  const nest=(n,phase)=>line(200,u=>P(phase+u*TAU,1-n*.05),`hsl(${345-n*3},95%,${58+n}%)`,n?1.2:2.5);
-  const even=[],odd=[],rays=[];
-  for(let n=0;n<18;n++)(n%2?odd:even).push(nest(n,n%2?Math.PI:0));
-  for(let j=0;j<120;j++){const a=j/120*TAU;rays.push(line(12,u=>P(a+u*.5*Math.sin(a),1-u*.9),'#ff6f9955',.8))}
-  return[even,odd,rays,around(s,miniHeart,'#ff6f99')];
-}
+        function heart(s) {
+            const R = Math.min(s.w / 35, s.h / 55), cx = s.w / 2, cy = s.h * .38;
+            const P = (a, k) => [cx + R * k * 16 * Math.sin(a) ** 3, cy - R * k * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))];
+            const nest = (n, phase) => line(200, u => P(phase + u * TAU, 1 - n * .05), `hsl(${345 - n * 3},95%,${58 + n}%)`, n ? 1.2 : 2.5);
+            const even = [], odd = [], rays = [];
+            for (let n = 0; n < 18; n++)(n % 2 ? odd : even).push(nest(n, n % 2 ? Math.PI : 0));
+            for (let j = 0; j < 120; j++) { const a = j / 120 * TAU; rays.push(line(12, u => P(a + u * .5 * Math.sin(a), 1 - u * .9), '#ff6f9955', .8)) }
+            return [even, odd, rays, around(s, miniHeart, '#ff6f99')];
+        }
 
-// parametrická 3D růže promítnutá do roviny
-function rose(s){
-  const R=Math.min(s.w*.47,s.h*.27),cx=s.w/2,cy=s.h*.34,E=.95;
-  const mod=(a,b)=>(a%b+b)%b;
-  const P=(x,th)=>{
-    const f=Math.PI/2*Math.exp(-th/(8*Math.PI)),X=1-.5*(1.25*(1-mod(3.6*th,TAU)/Math.PI)**2-.25)**2;
-    const y=1.95653*x*x*(1.27689*x-1)**2*Math.sin(f),r=X*(x*Math.sin(f)+y*Math.cos(f)),z=X*(x*Math.cos(f)-y*Math.sin(f));
-    return[cx+R*r*Math.sin(th),cy-R*((z-.4)*Math.cos(E)+r*Math.cos(th)*Math.sin(E))];
-  };
-  const A=-2*Math.PI,B=15*Math.PI,along=(x,c,w)=>line(1600,u=>P(x,A+u*(B-A)),c,w);
-  const veins=[];
-  for(let j=0;j<330;j++){const th=A+j/330*(B-A);veins.push(line(14,u=>P(.25+.75*u,th),'#e0306e55',.7))}
-  const bottom=s.h-150,top=cy+R*.3;
-  const stem=u=>[cx+Math.sin(u*Math.PI)*R*.18,bottom+(top-bottom)*u];
-  const green=[line(120,stem,'#4fd1a0',3)];
-  for(const [u,d] of[[.25,-1],[.5,1]]){
-    const [bx,by]=stem(u),L=R*.75;
-    const leaf=(v,k)=>[bx+d*L*v,by-L*.45*v+k*L*.28*Math.sin(Math.PI*v)*(1-v*.3)];
-    for(const k of[1,.66,.33,0,-.33,-.66,-1])green.push(line(40,v=>leaf(v,k),'#4fd1a0aa',k===0||Math.abs(k)===1?1.4:.7));
-  }
-  return[[along(1,'#ff5c93',1.5),along(.85,'#f0447f99',.9),along(.7,'#d9337599',.8),along(.5,'#b62a7088',.8)],veins,green,around(s,miniFlower,'#ff7fab')];
-}
+        const under = l => ({ ...l, under: 1 });
+        // zužující se stonek a zubatý list (v pixelech)
+        function stalk(c, w0, w1) {
+            return [-1, -.35, .35, 1].map(k => line(70, u => {
+                const a = c(Math.max(0, u - .01)), b = c(Math.min(1, u + .01)), p = c(u), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = (w0 + (w1 - w0) * u) * k / 2;
+                return [p[0] - (b[1] - a[1]) / l * w, p[1] + (b[0] - a[0]) / l * w]
+            }, Math.abs(k) === 1 ? '#5fd39a' : '#2f8f66', Math.abs(k) === 1 ? 1.7 : 1));
+        }
+        function blade(base, tip, w) {
+            const dx = tip[0] - base[0], dy = tip[1] - base[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
+            const at = (u, k) => { const teeth = Math.abs(k) === 1 ? 1 - .09 * ((u * 13) % 1) : 1, o = w * (k * Math.sin(Math.PI * u ** .75) * teeth + .3 * Math.sin(Math.PI * u)); return [base[0] + dx * u + nx * o, base[1] + dy * u + ny * o] };
+            const out = [-1, 1].map(k => line(90, u => at(u, k), '#62d49c', 1.6));
+            out.push(line(30, u => at(u, 0), '#a9efc8', 1.4));
+            for (const k of [-1, 1]) for (let i = 1; i < 7; i++) { const u = i * .12; out.push(line(10, v => at(u + v * .16, k * v * .82), '#3fae7c', .9)) }
+            return out;
+        }
 
-function sakura(e){
-  const layer=document.createElement('canvas'),lx=layer.getContext('2d');
-  const s=canvas2d(e,s=>{const old=document.createElement('canvas');old.width=layer.width;old.height=layer.height;if(old.width)old.getContext('2d').drawImage(layer,0,0);layer.width=s.c.width;layer.height=s.c.height;if(old.width)lx.drawImage(old,0,0);lx.setTransform(s.d,0,0,s.d,0,0)});
-  let br=[],fl=[],last=null;const nodes=[];const petals=[];
-  const branch=(x,y,a,len,w,depth)=>br.push({x,y,a,len,w,depth,p:0,bend:rnd(-.25,.25)});
-  const nearest=(x,y)=>nodes.reduce((m,q)=>Math.hypot(q.x-x,q.y-y)<Math.hypot(m.x-x,m.y-y)?q:m);
-  const grow=(fx,fy,off=0)=>{if(br.length>=120)return;const q=nearest(fx,fy),a=Math.hypot(fx-q.x,fy-q.y)>4?Math.atan2(fy-q.y,fx-q.x):q.a;branch(q.x,q.y,a+off+rnd(-.3,.3),rnd(38,62),Math.max(2.5,Math.min(5,q.w)),3)};
-  const petal=(x,r,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-r*.8,-r*.4,-r*.6,-r*1.2,-r*.15,-r);x.lineTo(0,-r*.84);x.lineTo(r*.15,-r);x.bezierCurveTo(r*.6,-r*1.2,r*.8,-r*.4,0,0);x.fill()};
-  const flower=(x,f,k)=>{x.save();x.translate(f.x,f.y);x.rotate(f.a+k);for(let i=0;i<5;i++){x.rotate(TAU/5);petal(x,f.r*k,f.c)}x.fillStyle='#ffd36e';x.beginPath();x.arc(0,0,f.r*.18*k,0,TAU);x.fill();x.restore()};
-  const bloom=(x,y)=>fl.push({x:x+rnd(-6,6),y:y+rnd(-6,6),a:rnd(0,TAU),r:rnd(7,13),c:['#ffd1e0','#ffb3cc','#fff0f4','#f58fb4'][rnd(0,4)|0],p:0});
-  e.on(s.c,'pointerdown',ev=>{last=[ev.clientX,ev.clientY];grow(...last);grow(...last,rnd(.8,1.4)*(Math.random()<.5?-1:1))});
-  e.on(s.c,'pointermove',ev=>{if(last&&Math.hypot(ev.clientX-last[0],ev.clientY-last[1])>55){last=[ev.clientX,ev.clientY];grow(...last)}});
-  for(const n of['pointerup','pointercancel'])e.on(window,n,()=>last=null);
-  nodes.push({x:s.w*.5,y:s.h*.72,a:-Math.PI/2,w:5});
-  branch(s.w*.5,s.h*.72,-Math.PI/2,rnd(38,62),5,4);
-  e.loop((t,dt)=>{
-    const next=[],cur=br;br=next;
-    for(const b of cur){
-      const p=Math.min(1,b.p+.055*dt),at=q=>{const a=b.a+b.bend*q;return[b.x+Math.cos(a)*b.len*q,b.y+Math.sin(a)*b.len*q]};
-      lx.strokeStyle='#76495a';lx.lineCap='round';lx.lineWidth=b.w;lx.beginPath();lx.moveTo(...at(b.p));lx.lineTo(...at(p));lx.stroke();b.p=p;
-      if(p<1){next.push(b);continue}
-      const [x,y]=at(1),a=b.a+b.bend;
-      nodes.push({x,y,a,w:b.w});
-      if(b.depth){for(const side of[-1,1])if(side<0||Math.random()<.8)branch(x,y,a+side*rnd(.25,.75),b.len*rnd(.65,.85),b.w*.68,b.depth-1);if(b.depth<3)bloom(x,y)}
-      else{bloom(x,y);bloom(x,y)}
-    }
-    fl=fl.filter(f=>{f.p+=.025*dt;if(f.p<1)return true;flower(lx,f,1);return false});
-    const x=s.x;x.clearRect(0,0,s.w,s.h);x.drawImage(layer,0,0,s.w,s.h);
-    for(const f of fl)flower(x,f,f.p);
-    if(petals.length<12&&Math.random()<.025*dt)petals.push({x:rnd(0,s.w),y:-12,a:rnd(0,TAU),v:rnd(.6,1.4)});
-    for(let i=petals.length;i--;){const q=petals[i];q.y+=q.v*dt;q.x+=(Math.sin(t+q.a)+.5)*.8*dt;q.a+=.02*dt;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.scale(1,Math.cos(q.a*2));petal(x,11,'#ffc2d6cc');x.restore();if(q.y>s.h+12)petals.splice(i,1)}
-  });
-}
+        // parametrická 3D růže promítnutá do roviny
+        function rose(s) {
+            const R = Math.min(s.w * .4, s.h * .23), cx = s.w / 2, cy = s.h * .31, E = .95;
+            const mod = (a, b) => (a % b + b) % b;
+            const P = (x, th) => {
+                const f = Math.PI / 2 * Math.exp(-th / (8 * Math.PI)), X = 1 - .5 * (1.25 * (1 - mod(3.6 * th, TAU) / Math.PI) ** 2 - .25) ** 2;
+                const y = 1.95653 * x * x * (1.27689 * x - 1) ** 2 * Math.sin(f), r = X * (x * Math.sin(f) + y * Math.cos(f)), z = X * (x * Math.cos(f) - y * Math.sin(f));
+                return [cx + R * r * Math.sin(th), cy - R * ((z - .4) * Math.cos(E) + r * Math.cos(th) * Math.sin(E))];
+            };
+            const A = -2 * Math.PI, B = 15 * Math.PI, along = (x, c, w) => line(1600, u => P(x, A + u * (B - A)), c, w);
+            const veins = [];
+            for (let j = 0; j < 330; j++) { const th = A + j / 330 * (B - A); veins.push(line(14, u => P(.25 + .75 * u, th), '#e0306e55', .7)) }
+            const foot = [cx - R * .12, s.h - 150], T = [cx, cy + R * .3], H = T[1] - foot[1];
+            const stem = u => bez(foot, [cx - R * .32, foot[1] + H * .35], [cx + R * .26, foot[1] + H * .7], T, u);
+            const green = stalk(stem, 7, 4);
+            for (const [u, d] of [[.24, -1], [.43, 1]]) {
+                const a = stem(u), b = [a[0] + d * R * .22, a[1] - R * .1];
+                green.push(line(16, v => bez(a, [a[0] + d * R * .08, a[1]], b, b, v), '#5fd39a', 2), ...blade(b, [b[0] + d * R * .58, b[1] - R * .2], R * .2 * d));
+            }
+            for (const [u, d] of [[.18, 1], [.43, -1], [.72, -1]]) { const [x, y] = stem(u); green.push(line(14, v => poly([[x + d * 3, y + 5], [x + d * 13, y - 4], [x + d * 3, y - 3]], v), '#5fd39a', 1.3)) }
+            for (const d of [-1, -.5, 0, .5, 1]) green.push(line(24, v => bez([cx, cy + R * .9], [cx + d * R * .3, cy + R * .9], [cx + d * R * .45, cy + R * .95], [cx + d * R * .55, cy + R * (1.18 - .12 * Math.abs(d))], v), '#5fd39a', 1.5));
+            return [[along(1, '#ff5c93', 1.5), along(.85, '#f0447f99', .9), along(.7, '#d9337599', .8), along(.5, '#b62a7088', .8)], veins, green.map(under), around(s, miniFlower, '#ff7fab')];
+        }
 
-// 60 obrazců Maurerovy růže
-const SHAPES=[2,3,4,5,6,7].flatMap(n=>[19,29,31,37,39,41,47,71,97,101].map(d=>[n,d]));
-function maurer(e){
-  const picked=[];
-  turtle(e,(s,round)=>{
-    const i=picked[round]??=deck('zlate',SHAPES.length),[n,d]=SHAPES[i];
-    const R=Math.min(s.w*.45,s.h*.3),cx=s.w/2,cy=s.h*.4;
-    const at=a=>{const r=R*Math.sin(n*a);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
-    const web=[],edge=[];
-    for(let k=0;k<360;k++)web.push(line(4,u=>{const a=at(k*d*Math.PI/180),b=at((k+1)*d*Math.PI/180);return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]},`hsl(${28+i%8*5},95%,65%)`,.8));
-    edge.push(line(1000,u=>at(u*TAU),'#ff7a59',1.8));
-    return[pen(7,web),pen(7,edge)];
-  },true);
-}
+        function sakura(e) {
+            const layer = document.createElement('canvas'), lx = layer.getContext('2d');
+            const s = canvas2d(e, s => { const old = document.createElement('canvas'); old.width = layer.width; old.height = layer.height; if (old.width) old.getContext('2d').drawImage(layer, 0, 0); layer.width = s.c.width; layer.height = s.c.height; if (old.width) lx.drawImage(old, 0, 0); lx.setTransform(s.d, 0, 0, s.d, 0, 0) });
+            let br = [], fl = [], last = null; const nodes = []; const petals = [];
+            const branch = (x, y, a, len, w, depth) => br.push({ x, y, a, len, w, depth, p: 0, bend: rnd(-.25, .25) });
+            const nearest = (x, y) => nodes.reduce((m, q) => Math.hypot(q.x - x, q.y - y) < Math.hypot(m.x - x, m.y - y) ? q : m);
+            const grow = (fx, fy, off = 0) => { if (br.length >= 120) return; const q = nearest(fx, fy), a = Math.hypot(fx - q.x, fy - q.y) > 4 ? Math.atan2(fy - q.y, fx - q.x) : q.a; branch(q.x, q.y, a + off + rnd(-.3, .3), rnd(38, 62), Math.max(2.5, Math.min(5, q.w)), 3) };
+            const petal = (x, r, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-r * .8, -r * .4, -r * .6, -r * 1.2, -r * .15, -r); x.lineTo(0, -r * .84); x.lineTo(r * .15, -r); x.bezierCurveTo(r * .6, -r * 1.2, r * .8, -r * .4, 0, 0); x.fill() };
+            const flower = (x, f, k) => { x.save(); x.translate(f.x, f.y); x.rotate(f.a + k); for (let i = 0; i < 5; i++) { x.rotate(TAU / 5); petal(x, f.r * k, f.c) } x.fillStyle = '#ffd36e'; x.beginPath(); x.arc(0, 0, f.r * .18 * k, 0, TAU); x.fill(); x.restore() };
+            const bloom = (x, y) => fl.push({ x: x + rnd(-6, 6), y: y + rnd(-6, 6), a: rnd(0, TAU), r: rnd(7, 13), c: ['#ffd1e0', '#ffb3cc', '#fff0f4', '#f58fb4'][rnd(0, 4) | 0], p: 0 });
+            e.on(s.c, 'pointerdown', ev => { last = [ev.clientX, ev.clientY]; grow(...last); grow(...last, rnd(.8, 1.4) * (Math.random() < .5 ? -1 : 1)) });
+            e.on(s.c, 'pointermove', ev => { if (last && Math.hypot(ev.clientX - last[0], ev.clientY - last[1]) > 55) { last = [ev.clientX, ev.clientY]; grow(...last) } });
+            for (const n of ['pointerup', 'pointercancel']) e.on(window, n, () => last = null);
+            nodes.push({ x: s.w * .5, y: s.h * .72, a: -Math.PI / 2, w: 5 });
+            branch(s.w * .5, s.h * .72, -Math.PI / 2, rnd(38, 62), 5, 4);
+            e.loop((t, dt) => {
+                const next = [], cur = br; br = next;
+                for (const b of cur) {
+                    const p = Math.min(1, b.p + .055 * dt), at = q => { const a = b.a + b.bend * q; return [b.x + Math.cos(a) * b.len * q, b.y + Math.sin(a) * b.len * q] };
+                    lx.strokeStyle = '#76495a'; lx.lineCap = 'round'; lx.lineWidth = b.w; lx.beginPath(); lx.moveTo(...at(b.p)); lx.lineTo(...at(p)); lx.stroke(); b.p = p;
+                    if (p < 1) { next.push(b); continue }
+                    const [x, y] = at(1), a = b.a + b.bend;
+                    nodes.push({ x, y, a, w: b.w });
+                    if (b.depth) { for (const side of [-1, 1]) if (side < 0 || Math.random() < .8) branch(x, y, a + side * rnd(.25, .75), b.len * rnd(.65, .85), b.w * .68, b.depth - 1); if (b.depth < 3) bloom(x, y) }
+                    else { bloom(x, y); bloom(x, y) }
+                }
+                fl = fl.filter(f => { f.p += .025 * dt; if (f.p < 1) return true; flower(lx, f, 1); return false });
+                const x = s.x; x.clearRect(0, 0, s.w, s.h); x.drawImage(layer, 0, 0, s.w, s.h);
+                for (const f of fl) flower(x, f, f.p);
+                if (petals.length < 12 && Math.random() < .025 * dt) petals.push({ x: rnd(0, s.w), y: -12, a: rnd(0, TAU), v: rnd(.6, 1.4) });
+                for (let i = petals.length; i--;) { const q = petals[i]; q.y += q.v * dt; q.x += (Math.sin(t + q.a) + .5) * .8 * dt; q.a += .02 * dt; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.scale(1, Math.cos(q.a * 2)); petal(x, 11, '#ffc2d6cc'); x.restore(); if (q.y > s.h + 12) petals.splice(i, 1) }
+            });
+        }
 
-// ozdoby okolo: malá srdce nebo květy
-function around(s,shape,color){
-  const m=Math.max(12,Math.min(s.w,s.h)*.035);
-  const spots=s.w>s.h?[[.07,.14,1],[.19,.32,.6],[.09,.55,.8],[.23,.7,1.1],[.93,.16,.8],[.8,.28,1.2],[.91,.52,.6],[.77,.68,1]]
-    :[[.1,.07,1],[.9,.1,.8],[.5,.05,.6],[.1,.68,.8],[.9,.66,1]];
-  return spots.map(([x,y,k])=>line(160,u=>{const [a,b]=shape(u*TAU);return[s.w*x+a*m*k,s.h*y+b*m*k]},color,1.3));
-}
-const miniHeart=a=>[Math.sin(a)**3,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16];
-const miniFlower=a=>{const r=Math.cos(4*a)*1.2;return[r*Math.cos(a),r*Math.sin(a)]};
+        // 60 obrazců Maurerovy růže
+        const SHAPES = [2, 3, 4, 5, 6, 7].flatMap(n => [19, 29, 31, 37, 39, 41, 47, 71, 97, 101].map(d => [n, d]));
+        function gold(s, i) {
+            const [n, d] = SHAPES[i];
+            const R = Math.min(s.w * .45, s.h * .3), cx = s.w / 2, cy = s.h * .4;
+            const at = a => { const r = R * Math.sin(n * a); return [cx + r * Math.cos(a), cy + r * Math.sin(a)] };
+            const web = [], edge = [];
+            for (let k = 0; k < 360; k++)web.push(line(4, u => { const a = at(k * d * Math.PI / 180), b = at((k + 1) * d * Math.PI / 180); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] }, `hsl(${28 + i % 8 * 5},95%,65%)`, .8));
+            edge.push(line(1000, u => at(u * TAU), '#ff7a59', 1.8));
+            return [pen(7, web), pen(7, edge)];
+        }
 
-const fallHeart={shape:miniHeart,color:'#ff7a9c'};
-const fallPetal={shape:a=>[Math.sin(a)*.7*Math.sin(a/2),-Math.cos(a)],color:'#ff8fbe'};
+        // ozdoby okolo: malá srdce nebo květy
+        function around(s, shape, color) {
+            const m = Math.max(12, Math.min(s.w, s.h) * .035);
+            const spots = s.w > s.h ? [[.07, .14, 1], [.19, .32, .6], [.09, .55, .8], [.23, .7, 1.1], [.93, .16, .8], [.8, .28, 1.2], [.91, .52, .6], [.77, .68, 1]]
+                : [[.1, .07, 1], [.9, .1, .8], [.5, .05, .6], [.1, .68, .8], [.9, .66, 1]];
+            return spots.map(([x, y, k]) => line(160, u => { const [a, b] = shape(u * TAU); return [s.w * x + a * m * k, s.h * y + b * m * k] }, color, 1.3));
+        }
+        const miniHeart = a => [Math.sin(a) ** 3, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16];
+        const miniFlower = a => { const r = Math.cos(4 * a) * 1.2; return [r * Math.cos(a), r * Math.sin(a)] };
 
-// duhové obrazce různých tvarů
-const rot=(t,r,R,d)=>[((R-r)*Math.cos(t)+d*Math.cos((R-r)/r*t))/(R-r+d),((R-r)*Math.sin(t)-d*Math.sin((R-r)/r*t))/(R-r+d)];
-function figure(type,v){
-  const R=[23,29,31,37,41,43,47,53][v],r=[7,11,13,17,11,7,13,17][v];
-  const spiro=u=>rot(u*TAU*r,r,R,r*2.2);
-  const shaped=fn=>u=>{const [x,y]=spiro(u),rad=Math.hypot(x,y),a=Math.atan2(y,x);return fn(rad,a)};
-  if(type===0){const n=3+v%4,c=TAU/n;return shaped((p,a)=>{const k=p*Math.cos(c/2)/Math.cos((a+TAU)%c-c/2);return[k*Math.sin(a),-k*Math.cos(a)]})}
-  if(type===1)return shaped((p,a)=>{const k=p*(1+.5*Math.cos((4+v%5)*a));return[k*Math.cos(a),k*Math.sin(a)]});
-  if(type===2)return shaped((p,a)=>{const [x,y]=miniHeart(a+Math.PI);return[p*x,p*y]});
-  if(type===3){const a=[3,5,5,7,7,9,9,11][v],b=a+[1,1,2,2,3,2,4,3][v];return u=>{const t=u*TAU,k=.72+.28*Math.cos(31*t);return[k*Math.sin(a*t),k*Math.sin(b*t+.6)]}}
-  if(type===4){const k=3+v;return u=>{const t=u*24*Math.PI,p=Math.exp(Math.sin(t))-2*Math.cos((k>6?6:4)*t)+Math.sin((2*t-Math.PI)/24)**(2*(v%3)+3)*(1+v%2);return[p*Math.sin(t),-p*Math.cos(t)]}}
-  const g=2+v%5,j=g+1+v%3;return u=>{const t=u*60*Math.PI,q=Math.exp(-u*1.6);return[q*(Math.sin(g*t/2)+Math.sin((j*t)/2+.02*t)),q*(Math.sin(j*t/2+1.6)+Math.sin(g*t/2+.8))]};
-}
-function rainbow(e){
-  const picked=[];
-  turtle(e,(s,round)=>{
-    const i=picked[round]??=deck('duhove',48),fn=figure(i%6,(i/6|0)),N=5400;
-    const pts=Array.from({length:N+1},(_,k)=>fn(k/N));
-    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    const m=Math.min(s.w*.92/(x1-x0),s.h*.64/(y1-y0));
-    const P=pts.map(([x,y])=>[s.w/2+(x-(x0+x1)/2)*m,s.h*.4+(y-(y0+y1)/2)*m]);
-    const parts=[];
-    for(let k=0;k<N;k+=6)parts.push({p:P.slice(k,k+7),c:`hsl(${k/N*360},95%,62%)`,w:.9});
-    return[0,1,2].map(j=>Object.assign(parts.slice(j*300,(j+1)*300),{px:100}));
-  },true);
-}
+        const fallHeart = { shape: miniHeart, color: '#ff7a9c' };
+        const fallPetal = { shape: a => [Math.sin(a) * .7 * Math.sin(a / 2), -Math.cos(a)], color: '#ff8fbe' };
 
-// zamíchaný balíček: nic se neopakuje, dokud neprojdou všechny (i po novém načtení)
-function deck(key,n){
-  let q;try{q=JSON.parse(localStorage.getItem(key))}catch{}
-  if(!q?.length)q=Array.from({length:n},(_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
-  const v=q.pop();try{localStorage.setItem(key,JSON.stringify(q))}catch{}
-  return v;
-}
-// vzkazy pod obrázkem: číslo scény → řádky
-const MSG={1:['Miluju tě, jsi můj celý svět'],2:['Pro tebe, moje všechno'],3:['Jsi ještě krásnější, než tahle sakura'],4:['Idk :)'],5:['Překvapení :)']};
-function show(){
-  cleanup();const e=env();
-  cleanup=()=>e.stop();
-  stage.innerHTML='';$('menu')?.remove();
-  let n=Number(new URLSearchParams(location.search).get('scena'));if(!SCENES[n])n=0;
-  const [title,text,bg]=SCENES[n];
-  document.body.style.background=n===1||n===2?'radial-gradient(ellipse at center,#000 55%,#0b0b0d 75%,#45454d 125%)':`radial-gradient(circle at 50% 35%,${bg||'#26123a'},#05030a 80%)`;
-  card.hidden=!n;
-  if(!n){
-    const m=document.createElement('nav');m.id='menu';
-    m.innerHTML='<h1>Miluju tě</h1>'+SCENES.slice(1).map((v,i)=>`<a href="?scena=${i+1}">${v[0]}</a>`).join('');
-    document.body.append(m);return;
-  }
-  card.innerHTML=(MSG[n]||[]).map(t=>`<p>${t}</p>`).join('')+'<a href="?scena=0">zpět</a>';
-  if(n<3)turtle(e,n===1?heart:rose,false,n===1?fallHeart:fallPetal);else [sakura,maurer,rainbow][n-3](e);
-}
-document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="?scena"]');if(a){ev.preventDefault();history.pushState(null,'',a.getAttribute('href'));show()}});
-addEventListener('popstate',show);
-show();
-</script>
+        // duhové obrazce různých tvarů
+        const rot = (t, r, R, d) => [((R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t)) / (R - r + d), ((R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t)) / (R - r + d)];
+        function figure(type, v) {
+            const R = [23, 29, 31, 37, 41, 43, 47, 53][v], r = [7, 11, 13, 17, 11, 7, 13, 17][v];
+            const spiro = u => rot(u * TAU * r, r, R, r * 2.2);
+            const shaped = fn => u => { const [x, y] = spiro(u), rad = Math.hypot(x, y), a = Math.atan2(y, x); return fn(rad, a) };
+            if (type === 0) { const n = 3 + v % 4, c = TAU / n; return shaped((p, a) => { const k = p * Math.cos(c / 2) / Math.cos((a + TAU) % c - c / 2); return [k * Math.sin(a), -k * Math.cos(a)] }) }
+            if (type === 1) return shaped((p, a) => { const k = p * (1 + .5 * Math.cos((4 + v % 5) * a)); return [k * Math.cos(a), k * Math.sin(a)] });
+            if (type === 2) return shaped((p, a) => { const [x, y] = miniHeart(a + Math.PI); return [p * x, p * y] });
+            if (type === 3) { const a = [3, 5, 5, 7, 7, 9, 9, 11][v], b = a + [1, 1, 2, 2, 3, 2, 4, 3][v]; return u => { const t = u * TAU, k = .72 + .28 * Math.cos(31 * t); return [k * Math.sin(a * t), k * Math.sin(b * t + .6)] } }
+            if (type === 4) { const k = 3 + v; return u => { const t = u * 24 * Math.PI, p = Math.exp(Math.sin(t)) - 2 * Math.cos((k > 6 ? 6 : 4) * t) + Math.sin((2 * t - Math.PI) / 24) ** (2 * (v % 3) + 3) * (1 + v % 2); return [p * Math.sin(t), -p * Math.cos(t)] } }
+            const g = 2 + v % 5, j = g + 1 + v % 3; return u => { const t = u * 60 * Math.PI, q = Math.exp(-u * 1.6); return [q * (Math.sin(g * t / 2) + Math.sin((j * t) / 2 + .02 * t)), q * (Math.sin(j * t / 2 + 1.6) + Math.sin(g * t / 2 + .8))] };
+        }
+        function rainbow(s, i) {
+            const fn = figure(i % 6, (i / 6 | 0)), N = 5400;
+            const pts = Array.from({ length: N + 1 }, (_, k) => fn(k / N));
+            const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+            const m = Math.min(s.w * .92 / (x1 - x0), s.h * .64 / (y1 - y0));
+            const P = pts.map(([x, y]) => [s.w / 2 + (x - (x0 + x1) / 2) * m, s.h * .4 + (y - (y0 + y1) / 2) * m]);
+            const parts = [];
+            for (let k = 0; k < N; k += 6)parts.push({ p: P.slice(k, k + 7), c: `hsl(${k / N * 360},95%,62%)`, w: .9 });
+            return [0, 1, 2].map(j => Object.assign(parts.slice(j * 300, (j + 1) * 300), { px: 100 }));
+        }
+
+        // zamíchaný balíček: nic se neopakuje, dokud neprojdou všechny (i po novém načtení)
+        function deck(key, n) {
+            let q; try { q = JSON.parse(localStorage.getItem(key)) } catch { }
+            if (!q?.length) q = Array.from({ length: n }, (_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+            const v = q.pop(); try { localStorage.setItem(key, JSON.stringify(q)) } catch { }
+            return v;
+        }
+        function surprise(e) {
+            const picked = [];
+            turtle(e, (s, round) => { const i = picked[round] ??= deck('vse', 108); return i < 60 ? gold(s, i) : rainbow(s, i - 60) }, true);
+        }
+
+        // lomená čára a Bézierova křivka
+        const poly = (pts, u) => { const t = Math.min(u, .99999) * (pts.length - 1), i = t | 0, k = t - i; return [0, 1].map(j => pts[i][j] + (pts[i + 1][j] - pts[i][j]) * k) };
+        const bez = (a, b, c, d, u) => [0, 1].map(j => (1 - u) ** 3 * a[j] + 3 * (1 - u) ** 2 * u * b[j] + 3 * (1 - u) * u * u * c[j] + u ** 3 * d[j]);
+        const view = s => { const R = Math.min(s.w * .46, s.h * .27), cx = s.w / 2, cy = s.h * .4; return { R, P: (x, y) => [cx + x * R, cy - y * R] } };
+
+        const HALF = [[0, 1], [.13, .74], [.27, .81], [.22, .42], [.44, .65], [.5, .52], [.74, .57], [.65, .33], [.75, .27], [.38, -.04], [.43, -.2], [.03, -.13]];
+        const MAPLE = [...HALF, ...HALF.slice().reverse().map(([x, y]) => [-x, y]), [0, 1]];
+        const inside = (x, y) => MAPLE.reduce((r, [ax, ay], i) => { const [bx, by] = MAPLE[(i + 1) % MAPLE.length]; return (ay > y) !== (by > y) && x < ax + (y - ay) / (by - ay) * (bx - ax) ? !r : r }, false);
+        // zoubkovaný okraj
+        const TOOTHED = MAPLE.slice(1).flatMap(([bx, by], i) => {
+            const [ax, ay] = MAPLE[i], l = Math.hypot(bx - ax, by - ay) || 1, n = Math.max(1, Math.round(l / .07));
+            return Array.from({ length: n * 2 }, (_, j) => { const t = j / (n * 2), o = j % 2 ? .018 : 0; return [ax + (bx - ax) * t - (by - ay) / l * o, ay + (by - ay) * t + (bx - ax) / l * o] })
+        }).concat([[0, 1]]);
+        function maple(P, h0) {
+            const odd = [], even = [], veins = [], fine = [];
+            for (let n = 0; n < 14; n++) { const k = 1 - n * .068, src = n < 3 ? TOOTHED : MAPLE; (n % 2 ? odd : even).push(line(500, u => { const [x, y] = poly(src, n % 2 ? 1 - u : u); return P(x * k * (n ? .985 : 1), y * k) }, `hsl(${h0 + n * 2.8},92%,${48 + n * 1.5}%)`, n ? .8 : 2.2)) }
+            // žilka roste, dokud nenarazí na okraj
+            const grow = (x, y, a, max) => { let d = 0; while (d < max && inside(x + Math.cos(a) * (d + .03), y + Math.sin(a) * (d + .03))) d += .01; return [x + Math.cos(a) * d, y + Math.sin(a) * d] };
+            const vein = (list, a, b, c, w) => list.push(line(14, u => P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + Math.sin(Math.PI * u) * .012), c, w));
+            const B = [0, -.12];
+            for (const [tx, ty] of [[0, .97], [.72, .55], [.4, -.03], [-.72, .55], [-.4, -.03], [.26, .77], [-.26, .77]]) {
+                const a = Math.atan2(ty - B[1], tx - B[0]), len = Math.hypot(tx - B[0], ty - B[1]);
+                vein(veins, B, [tx, ty], '#ffd978', Math.abs(tx) === .26 ? 1 : 2);
+                for (let t = .18; t < .9; t += .11)for (const d of [-1, 1]) {
+                    const p = [tx * t, B[1] + (ty - B[1]) * t], q = grow(...p, a + d * .75, len * (1 - t) * .6); vein(veins, p, q, '#ffbe55', 1);
+                    for (const m of [.35, .65]) { const r = [p[0] + (q[0] - p[0]) * m, p[1] + (q[1] - p[1]) * m]; vein(fine, r, grow(...r, a + d * .1, .09 * (1 - m * .5)), '#ffa04d', .7) }
+                }
+            }
+            veins.push(...stalk(u => bez(P(.24, -.85), P(.02, -.66), P(-.05, -.4), P(0, -.12), u), 8, 4).map(l => ({ ...l, c: '#ffb347' })));
+            return [...even, ...odd, ...veins, ...fine];
+        }
+        function leaf(s) {
+            const wide = s.w > s.h, u = wide ? Math.min(s.w * .105, s.h * .22) : Math.min(s.w, s.h * .55);
+            const spots = wide ? [[.12, .45, .9, .35], [.3, .3, .85, .15], [.5, .45, 1.15, 0], [.7, .3, .85, -.2], [.88, .45, .9, -.4]]
+                : [[.27, .2, .24, .4], [.74, .25, .23, -.35], [.5, .43, .32, 0], [.23, .65, .22, .55], [.77, .67, .22, -.5]];
+            return spots.map(([fx, fy, k, a], i) => maple((x, y) => { const m = u * k, c = Math.cos(a), n = Math.sin(a); return [s.w * fx + (x * c - y * n) * m, s.h * fy - (x * n + y * c) * m] }, [358, 18, 6, 30, 350][i]));
+        }
+
+        const WINGS = [[[0, .1], [.25, .95], [1.2, 1.05], [.95, .35]], [[.95, .35], [.85, 0], [.4, 0], [0, 0]], [[0, 0], [.55, 0], [.95, -.35], [.62, -.75]], [[.62, -.75], [.35, -1.05], [.05, -.55], [0, -.1]]];
+        function butterfly(s) {
+            const { P } = view(s);
+            const ring = (x, y, r, c, w = 1) => line(40, u => P(x + r * Math.cos(u * TAU), y + r * Math.sin(u * TAU)), c, w);
+            const wing = d => {
+                const X = (x, y) => P(d * (.04 + x), y), shape = [], veins = [], deco = [];
+                for (let n = 0; n < 18; n++) { const k = 1 - n * .053; for (const w of WINGS) shape.push(line(50, u => { const [x, y] = bez(...w, u); return X(x * k, y * k) }, `hsl(${195 + n * 8},95%,${62 + n}%)`, n ? .7 : 2.2)) }
+                for (const [i, m] of [[0, 7], [2, 4], [3, 4]]) for (let j = 1; j <= m; j++) {
+                    const [x, y] = bez(...WINGS[i], j / (m + .5)), [mx, my] = bez(...WINGS[i], (j - .5) / (m + .5));
+                    for (const [q, r] of [[.8, .032], [.66, .022], [.54, .014]]) deco.push(ring(d * (.04 + mx * q), my * q, r, `hsl(${180 + q * 180},95%,72%)`));
+                    veins.push(line(30, u => X(x * u, y * u + Math.sin(Math.PI * u) * .05 * (y > 0 ? 1 : -1)), '#e9ddff', 1.1));
+                    deco.push(ring(d * (.04 + x * .91), y * .91, .024, '#fff', 1.2), ring(d * (.04 + x * .91), y * .91, .01, '#ffb3e6'));
+                }
+                for (const w of [WINGS[0], WINGS[2], WINGS[3]]) deco.push(line(200, u => { const [x, y] = bez(...w, u), k = 1.035 + .022 * Math.abs(Math.sin(u * Math.PI * 11)); return X(x * k, y * k) }, '#c9a7ff', 1.2));
+                for (const [x, y, r] of [[.66, .56, .15], [.45, -.48, .12]]) {
+                    for (let k = 1; k > .15; k -= .2)deco.push(ring(d * (.04 + x), y, r * k, `hsl(${300 + k * 60},95%,70%)`, 1.3));
+                    for (let j = 0; j < 20; j++) { const a = j / 20 * TAU; deco.push(line(8, u => P(d * (.04 + x) + Math.cos(a) * r * (1 + u * .4), y + Math.sin(a) * r * (1 + u * .4)), '#ffe08a', .9)) }
+                }
+                return [shape, veins, deco].map(q => q.map(l => ({ ...l, wing: 1 })));
+            };
+            const body = [];
+            for (const k of [1, .6, .25]) body.push(line(80, u => P(.06 * k * Math.sin(u * TAU), -.12 + .44 * k * Math.cos(u * TAU)), '#f3e6ff', 1.5));
+            for (let y = -.4; y < .2; y += .075) { const w = .058 * Math.sqrt(Math.max(0, 1 - ((y + .12) / .44) ** 2)); body.push(line(16, u => P(w * (u * 2 - 1), y - .02 * Math.sin(Math.PI * u)), '#c9a7ff', 1)) }
+            body.push(ring(0, .36, .065, '#f3e6ff', 1.5));
+            for (const d of [-1, 1]) { body.push(line(50, u => P(...bez([0, .4], [d * .05, .75], [d * .2, .98], [d * .42, 1], u)), '#f3e6ff', 1.3)); for (const r of [.045, .022]) body.push(ring(d * .44, 1.01, r, '#ffd6f5')) }
+            const [a, b, c] = wing(1), [x, y, z] = wing(-1);
+            return [a, x, body, [...b, ...c], [...y, ...z]];
+        }
+
+        const bflyShape = a => { const r = Math.sqrt(Math.abs(Math.sin(2 * a))) * (Math.sin(a) > 0 ? .75 : 1.25); return [r * Math.cos(a) * 1.2, r * Math.sin(a)] };
+        const floret = a => { const r = Math.abs(Math.cos(2 * a)) ** .45 * 1.15; return [r * Math.cos(a), r * Math.sin(a)] };
+        const LIPS = [...[-1, 1].flatMap(d => [
+            [[0, 0], [d * .05, .9], [d * .95, 1.05], [d * .8, .35]], [[d * .8, .35], [d * .7, .02], [d * .3, 0], [0, 0]],
+            [[0, -.08], [d * .5, .08], [d * 1.1, -.22], [d * .72, -.66]], [[d * .72, -.66], [d * .5, -.9], [d * .24, -.72], [d * .18, -.45]]]),
+        [[-.22, -.45], [-.5, -1.2], [.5, -1.2], [.22, -.45]]];
+        function snapdragon(s) {
+            const W = Math.min(s.w, s.h * .6), H = s.h, cx = s.w / 2, m = W * .097, flowers = [[], [], []], green = [];
+            const spike = (S, from, count, size, j) => {
+                green.push(...stalk(u => bez(...S, u), 7, 3));
+                for (let i = 0; i < count; i++) {
+                    const t = i / (count - 1), u = from + (.98 - from) * t, [px, py] = bez(...S, u), d = i % 2 ? 1 : -1, z = size * (1 - t * .55), a = d * (.25 + t * .2);
+                    const fx = px + d * z * .75 * (1 - t * .5), fy = py, hue = 285 - t * 65;
+                    const P = (x, y) => { const c = Math.cos(a), n = Math.sin(a); return [fx + (x * c + y * n) * z, fy + (x * n - y * c) * z] };
+                    const out = flowers[(i + j) % 3];
+                    if (t > .78) { for (const k of [1, .65, .3]) out.push(line(40, v => P(.4 * k * Math.sin(v * TAU), .6 * k * Math.cos(v * TAU) * (1 + .2 * Math.sin(v * Math.PI))), `hsl(${hue},75%,62%)`, 1.2)); }
+                    else {
+                        for (const [k, l] of [[1, 62], [.76, 55], [.52, 68], [.28, 80]]) for (const w of LIPS) out.push(line(24, v => { const [x, y] = bez(...w, v); return P(x * k, y * k) }, `hsl(${hue},85%,${l}%)`, k === 1 ? 1.5 : .8));
+                        for (const q of [-1, 1]) {
+                            for (const r of [.2, .12, .05]) out.push(line(20, v => P(q * .16 + r * Math.cos(v * TAU), -.14 + r * .8 * Math.sin(v * TAU)), '#ffd75e', 1));
+                            for (const [x, y] of [[.55, .55], [.35, .68], [.68, .34]]) out.push(line(10, v => P(q * x * v, y * v), '#efe0ff', .6));
+                        }
+                    }
+                    for (const q of [-.18, 0, .18]) green.push(line(14, v => bez([px, py + z * .35], [px + d * z * .2, py + z * .3], P(q, -.2), P(q, 0), v), '#57c98f', 1));
+                }
+            };
+            const main = [[cx, H * .82], [cx - W * .05, H * .6], [cx + W * .05, H * .36], [cx, H * .11]];
+            spike(main, .4, 13, m * 1.15, 0);
+            for (const d of [-1, 1]) spike([bez(...main, .08), [cx + d * W * .24, H * .68], [cx + d * W * .33, H * .52], [cx + d * W * .3, H * (.3 + d * .02)]], .42, 8, m * .85, d + 1);
+            for (const [u, d, l] of [[.06, -1, .4], [.1, 1, .38], [.2, -1, .3], [.24, 1, .3]]) { const b = bez(...main, u); green.push(...blade(b, [b[0] + d * W * l, b[1] - H * .02 - u * H * .12], W * .035)) }
+            return [...flowers, green.map(under)];
+        }
+
+        // druhý hledík: květy z profilu, trubky z vrstevnic
+        function snapside(s) {
+            const W = Math.min(s.w, s.h * .6), H = s.h, cx = s.w / 2, flowers = [[], [], []], green = [], extra = [];
+            const main = [[cx - W * .04, H * .83], [cx + W * .14, H * .62], [cx - W * .13, H * .36], [cx + W * .02, H * .1]];
+            const ring = (x, y, r, c, w = 1) => line(20, v => [x + r * Math.cos(v * TAU), y + r * Math.sin(v * TAU)], c, w);
+            green.push(...stalk(u => bez(...main, u), 12, 3));
+            for (let i = 0; i < 9; i++) {
+                const t = i / 8, [px, py] = bez(...main, .27 + t * .56), d = i % 2 ? 1 : -1, z = W * (.22 - t * .11), a = .05 + t * .55, hue = (330 + t * 75) % 360, out = flowers[i % 3];
+                const P = ([x, y]) => { const c = Math.cos(a), n = Math.sin(a); return [px + d * (x * c - y * n) * z, py - (x * n + y * c) * z] };
+                const draw = (n, fn, l, w = 1, sat = 92) => out.push(line(n, u => P(fn(u)), `hsl(${hue},${sat}%,${l}%)`, w));
+                const top = u => bez([0, .08], [.35, .24], [.65, .18], [.9, .3], u), bot = u => bez([0, -.08], [.3, -.36], [.68, -.52], [.95, -.3], u);
+                const mix = (u, k) => { const p = top(u), q = bot(u); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k] };
+                for (let j = 0; j <= 8; j++)draw(24, u => mix(u, j / 8), j % 8 ? 55 : 70, j % 8 ? .7 : 1.6);
+                for (let j = 2; j <= 9; j += 1)draw(14, v => { const p = mix(j / 10, v); return [p[0] + Math.sin(Math.PI * v) * .08, p[1]] }, 48, .6);
+                for (const L of [[[[.9, .3], [.92, .8], [1.35, .95], [1.47, .58]], [[1.47, .58], [1.55, .34], [1.22, .3], [1.05, .08]]], [[[.95, -.3], [1.2, -.66], [1.7, -.66], [1.62, -.28]], [[1.62, -.28], [1.55, -.02], [1.3, .08], [1.05, .08]]]]) {
+                    for (const w of L) draw(30, u => bez(...w, u), 72, 1.7);
+                    for (let j = 1; j < 8; j++) { const e = bez(...L[j < 5 ? 0 : 1], j < 5 ? j / 4.5 : (j - 4) / 4.5), b = L[0][0]; draw(14, u => [b[0] + (e[0] - b[0]) * u * .92, b[1] + (e[1] - b[1]) * u * .92 + Math.sin(Math.PI * u) * .05], 66, .7) }
+                }
+                for (const k of [.2, .13, .06]) out.push(line(20, v => P([1.12 + k * Math.cos(v * TAU), -.04 + k * .8 * Math.sin(v * TAU)]), '#ffe066', 1.1));
+                for (let j = 0; j < 9; j++) { const [x, y] = P([.62 + (j % 3) * .12, -.08 - (j / 3 | 0) * .08]); out.push(ring(x, y, z * .014, '#fff1b8', 1)) }
+                for (const k of [0, .12, .24]) { const e = [1.3 + k * .4, .12 + k]; draw(16, u => bez([.85, -.05], [1, .1], [1.15, .25], e, u), 85, .8, 40); const [x, y] = P(e); out.push(ring(x, y, z * .035, '#ffd75e', 1.2)) }
+                for (const [x, y] of [[.4, .34], [.46, .05], [.36, -.34]]) for (const q of [-.06, .06]) green.push(line(14, u => P(bez([0, 0], [.15, y * .6 + q], [x * .7, y + q], [x, y], u)), '#62d49c', 1.2));
+            }
+            // zavinutá poupata na vrcholu
+            for (let i = 0; i < 6; i++) {
+                const [px, py] = bez(...main, .87 + i * .026), d = i % 2 ? 1 : -1, z = W * (.05 - i * .005);
+                for (const k of [1, .7]) flowers[i % 3].push(line(70, u => { const g = u * TAU * 2.2, r = z * k * (1 - u * .8); return [px + d * (z + r * Math.cos(g + Math.PI)), py - z * .4 + r * Math.sin(g)] }, `hsl(${45 + i * 5},95%,${60 + i * 3}%)`, 1.2))
+            }
+            for (const [u, d, l, up] of [[.05, -1, .44, .05], [.09, 1, .42, .08], [.17, -1, .36, .13], [.21, 1, .34, .15]]) {
+                const b = bez(...main, u), tip = [b[0] + d * W * l, b[1] - H * up]; green.push(...blade(b, tip, W * .04));
+                for (const k of [.45, .68]) { const x = b[0] + (tip[0] - b[0]) * k, y = b[1] + (tip[1] - b[1]) * k - 4; extra.push(ring(x, y, 6, '#bfe9ff', 1.2), ring(x - 2, y - 2, 1.5, '#fff')) }
+            }
+            for (const d of [-1, 1]) green.push(line(120, u => { const b = bez(...main, .13), g = u * TAU * 2.5, r = W * .06 * (1 - u * .8); return [b[0] + d * (W * .2 * Math.min(1, u * 2) + r * Math.sin(g) * u), b[1] - H * .03 * u + r * (1 - Math.cos(g)) * u] }, '#8fe3b5', 1));
+            return [...flowers, green.map(under), extra];
+        }
+        const pollen = a => { const r = .35 + .25 * Math.cos(6 * a); return [r * Math.cos(a), r * Math.sin(a)] };
+
+        // scény kreslené čarami: stavba a co po dokreslení padá
+        const DRAWN = {
+            8: [snapside, { shape: pollen, color: '#ffd98a', fly: true }], 1: [heart, fallHeart], 2: [rose, fallPetal],
+            4: [leaf, { shape: a => poly(MAPLE, a / TAU), color: '#ff8a3d' }],
+            5: [butterfly, { shape: bflyShape, color: '#b69cff', fly: true }],
+            6: [snapdragon, { shape: floret, color: '#b08cff' }]
+        };
+
+        // vzkazy pod obrázkem: číslo scény → řádky
+        const MSG = { 1: ['Miluju tě, jsi můj celý svět'], 2: ['Pro tebe, moje všechno'], 3: ['Jsi ještě krásnější, než tahle sakura'], 4: ['Lísteček :)'], 5: ['Abys měla motýlky v břiše...'], 7: ['Překvapení :)'] };
+        function show() {
+            cleanup(); const e = env();
+            cleanup = () => e.stop();
+            stage.innerHTML = ''; $('menu')?.remove();
+            let n = Number(new URLSearchParams(location.search).get('scena')); if (!SCENES[n]) n = 0;
+            const [title, text, bg] = SCENES[n];
+            document.body.style.background = [0, 3, 6].includes(n) ? 'radial-gradient(ellipse at 50% 40%,#10402b,#082318 55%,#020b06)' : 'radial-gradient(ellipse at center,#000 55%,#0b0b0d 75%,#45454d 125%)';
+            card.hidden = !n;
+            if (!n) {
+                const m = document.createElement('nav'); m.id = 'menu';
+                m.innerHTML = '<h1>Miluju tě</h1>' + [1, 2, 3, 4, 5, 6, 8, 7].map(i => `<a href="?scena=${i}">${SCENES[i][0]}</a>`).join('');
+                document.body.append(m); return;
+            }
+            card.innerHTML = (MSG[n] || []).map(t => `<p>${t}</p>`).join('') + '<a href="?scena=0">zpět</a>';
+            if (DRAWN[n]) turtle(e, DRAWN[n][0], false, DRAWN[n][1]); else (n === 3 ? sakura : surprise)(e);
+        }
+        document.addEventListener('click', ev => { const a = ev.target.closest('a[href^="?scena"]'); if (a) { ev.preventDefault(); history.pushState(null, '', a.getAttribute('href')); show() } });
+        addEventListener('popstate', show);
+        show();
+    </script>
 </body>
+
 </html>
