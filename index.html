@@ -103,6 +103,50 @@
       border-left: 2px solid #d9b56a;
       background: linear-gradient(90deg, #ffffff12, transparent)
     }
+
+    @keyframes tep {
+
+      0%,
+      28%,
+      100% {
+        transform: scale(1)
+      }
+
+      14% {
+        transform: scale(1.09)
+      }
+
+      42% {
+        transform: scale(1.05)
+      }
+    }
+
+    @keyframes prijd {
+      from {
+        opacity: 0;
+        transform: translateY(18px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    #menu h1 {
+      animation: tep 2.4s ease-in-out infinite;
+      text-shadow: 0 0 18px #ff7a9c99
+    }
+
+    #menu a {
+      animation: prijd .7s ease-out both;
+      transition: transform .15s, background-color .15s
+    }
+
+    #menu a:active {
+      transform: scale(.97);
+      background-color: #ffffff1f
+    }
   </style>
 </head>
 
@@ -489,6 +533,34 @@
 
     // vzkazy pod obrázkem: číslo scény → řádky
     const MSG = { 1: ['Miluju tě, jsi můj celý svět'], 2: ['Pro tebe, moje všechno'], 3: ['Jsi ještě krásnější, než tahle sakura'], 4: ['Lístečky :)'], 5: ['Abys měla motýlky v břiše...'], 8: ['Hledík :)'], 7: ['Překvapení :)'] };
+    // úvodní stránka: poletující srdíčka, kvítky a jiskry, které reagují na prst
+    function home(e) {
+      const s = canvas2d(e), bits = [], colors = ['#ff7a9c', '#ffd27a', '#c9a7ff', '#ff8fbe', '#8fe3b5'];
+      const shapes = [miniHeart, miniHeart, miniFlower, floret];
+      const make = (x, y, vx, vy, life) => ({ x, y, vx, vy, life, a: rnd(0, TAU), m: rnd(5, 12), f: shapes[rnd(0, 4) | 0], c: colors[rnd(0, 5) | 0] });
+      for (let i = 0; i < 26; i++)bits.push(make(rnd(0, s.w), rnd(0, s.h), rnd(-.2, .2), rnd(-.7, -.25), Infinity));
+      let down = false;
+      const burst = (x, y, n, v) => { for (let i = 0; i < n && bits.length < 130; i++) { const a = rnd(0, TAU), k = rnd(v * .3, v); bits.push(make(x, y, Math.cos(a) * k, Math.sin(a) * k, 1)) } };
+      e.on(window, 'pointerdown', ev => { down = true; burst(ev.clientX, ev.clientY, 18, 5) });
+      e.on(window, 'pointermove', ev => {
+        if (down) burst(ev.clientX, ev.clientY, 2, 1.2);
+        for (const b of bits) { const dx = b.x - ev.clientX, dy = b.y - ev.clientY, k = Math.hypot(dx, dy); if (k < 90 && k > 1) { b.vx += dx / k * .5; b.vy += dy / k * .5 } }
+      });
+      for (const t of ['pointerup', 'pointercancel']) e.on(window, t, () => down = false);
+      e.loop((t, dt) => {
+        const x = s.x; x.clearRect(0, 0, s.w, s.h);
+        for (let i = bits.length; i--;) {
+          const b = bits[i], free = b.life === Infinity;
+          b.vx *= .97; b.vy += free ? (-.45 - b.vy) * .03 * dt : .03 * dt; b.x += (b.vx + (free ? Math.sin(t + b.a) * .35 : 0)) * dt; b.y += b.vy * dt;
+          if (free) { if (b.y < -20) { b.y = s.h + 20; b.x = rnd(0, s.w) } } else if ((b.life -= .012 * dt) <= 0) { bits.splice(i, 1); continue }
+          x.save(); x.translate(b.x, b.y); x.rotate(Math.sin(t * .8 + b.a) * .5); x.globalAlpha = free ? .45 + .3 * Math.sin(t * 2 + b.a) : b.life;
+          x.strokeStyle = b.c; x.lineWidth = 1.4; x.beginPath();
+          for (let j = 0; j <= 40; j++) { const [u, v] = b.f(j / 40 * TAU); x.lineTo(u * b.m, v * b.m) }
+          x.stroke(); x.restore();
+        }
+      });
+    }
+
     function show() {
       cleanup(); const e = env();
       cleanup = () => e.stop();
@@ -500,7 +572,9 @@
       if (!n) {
         const m = document.createElement('nav'); m.id = 'menu';
         m.innerHTML = '<h1>Miluju tě</h1>' + [1, 2, 3, 4, 5, 6, 8, 7].map(i => `<a href="?scena=${i}">${SCENES[i][0]}</a>`).join('');
-        document.body.append(m); return;
+        document.body.append(m);
+        m.querySelectorAll('a').forEach((a, i) => a.style.animationDelay = i * .09 + 's');
+        home(e); return;
       }
       card.innerHTML = (MSG[n] || []).map(t => `<p>${t}</p>`).join('') + '<a href="?scena=0">zpět</a>';
       if (DRAWN[n]) turtle(e, DRAWN[n][0], false, DRAWN[n][1]); else (n === 3 ? sakura : surprise)(e);
